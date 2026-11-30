@@ -37,10 +37,26 @@
   
   
 ## Buildings on the map
-- Hardman and Jacobs Undergraduate Learning Center (HJLC)
-- Jett Hall (JH)
-- Corbett Center Student Union (CC)
-- More to come
+- Hardman and Jacobs Undergraduate Learning Center
+- Jett Hall 
+- Corbett Center Student Union 
+- Science Hall 
+- Biology Annex
+- Hadley Hall
+- Rentfrow Hall
+- Gardiner Hall
+- Business Complex Building
+- Branson Library
+- Engineering Complex I
+- Skeen Hall
+- NMSU Bookstore
+- Devasthali Hall
+- Music Building
+- Goddard Hall
+- Astronomy Building
+- Foster Hall
+- Milton Hall
+- More Being Added
 
 
 # Project Structure
@@ -48,7 +64,7 @@
 
 **Root Path:** `/software-development-semester-project-group-2`
 
-```If you notice this text isnt on the read me its because this line is hidden in the read me. so Chicken butt. |:D|
+```If you notice this text isnt on the read me its because this line is hidden in the read me. |:D|
 ├── .github
 │   └── workflows
 │       ├── autograde.yaml
