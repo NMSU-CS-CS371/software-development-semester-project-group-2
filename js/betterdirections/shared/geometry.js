@@ -24,6 +24,11 @@ export function rotatePoint(point, degrees, around) {
 // it draws a horizontal line from the point and check if it intersects with the polygon
 // if the number of intersections is odd, the point is inside the polygon, otherwise it is outside.
 export function isPointInsidePolygonShape(pointX, pointY, polygonPoints) {
+    // A point outside the box around the polygon is outside the polygon.
+    const box = polygonPoints.box;
+    if (box && (pointX < box.left || pointX > box.right || pointY < box.top || pointY > box.bottom)) {
+        return false;
+    }
     let isInside = false;
     for (let i = 0; i < polygonPoints.length; i++) {
         const [startPointX, startPointY] = polygonPoints[i];
@@ -143,6 +148,17 @@ export function segmentStaysInSomePolygon(start, end, polygonList) {
 
 // True when the line goes inside a polygon, not just along its wall.
 export function segmentEntersPolygon(start, end, polygonPoints) {
+    // A line that misses the box cannot enter the polygon.
+    const box = polygonPoints.box;
+    if (box) {
+        const minX = Math.min(start[0], end[0]);
+        const maxX = Math.max(start[0], end[0]);
+        const minY = Math.min(start[1], end[1]);
+        const maxY = Math.max(start[1], end[1]);
+        if (maxX < box.left - 1 || minX > box.right + 1 || maxY < box.top - 1 || minY > box.bottom + 1) {
+            return false;
+        }
+    }
     const length = calculateDistanceBetweenPoints(start, end);
     const steps = Math.max(1, Math.ceil(length / 4));
     for (let step = 0; step <= steps; step++) {

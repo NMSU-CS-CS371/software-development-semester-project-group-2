@@ -1,4 +1,4 @@
-import { rotatePoint } from '../shared/geometry.js';
+import { rotatePoint, boxAroundPolygon } from '../shared/geometry.js';
 
 // Reads the floorplan from the SVG file as text.
 // Pulls out the rooms, doors, halls, stairs, and elevators.
@@ -424,6 +424,16 @@ export function planFromFloorplan(floorplanText) {
     }
     if (!plan.floor && plan.halls.length === 1) {
         plan.floor = plan.halls[0];
+    }
+    // Remember the box so a point far from a room can skip the edge walk.
+    for (let i = 0; i < plan.halls.length; i++) {
+        plan.halls[i].box = boxAroundPolygon(plan.halls[i]);
+    }
+    for (let i = 0; i < plan.rooms.length; i++) {
+        plan.rooms[i].points.box = boxAroundPolygon(plan.rooms[i].points);
+    }
+    if (plan.floor && plan.floor.length > 2) {
+        plan.floor.box = boxAroundPolygon(plan.floor);
     }
     return plan;
 }

@@ -5,6 +5,19 @@ import { graphFromHallways } from './hallwayGraph.js';
 import { describeHallway } from './hallways.js';
 import { doorSpotOnRoom, pushPointOntoHall } from './placeOnHallway.js';
 
+// Same floor text always gives the same rooms and halls. Read it once.
+const plansByText = new Map();
+
+function rememberPlan(floorplanText) {
+    const saved = plansByText.get(floorplanText);
+    if (saved) {
+        return saved;
+    }
+    const plan = planFromFloorplan(floorplanText);
+    plansByText.set(floorplanText, plan);
+    return plan;
+}
+
 // Finds a room by its number.
 // want: the room number to find.
 function roomByNumber(plan, roomNumber) {
@@ -34,24 +47,16 @@ function startPointsOnPlan(plan) {
     return stairPoints;
 }
 
-// A stair here and the stair on the other floor that sits nearest it.
-// 200px because each floor svg was drawn on its own, so the same stair is not the same pixel.
+// Each stair on this floor with each stair on the other floor.
+// The drawings are not lined up, so we try them until a walk works.
 function stairsOnBothFloors(entryPlan, roomPlan) {
     const pairs = [];
     for (let i = 0; i < entryPlan.stairs.length; i++) {
-        const here = entryPlan.stairs[i].point;
-        let other = null;
-        let closest = Infinity;
         for (let j = 0; j < roomPlan.stairs.length; j++) {
-            const there = roomPlan.stairs[j].point;
-            const distance = Math.hypot(here[0] - there[0], here[1] - there[1]);
-            if (distance < closest) {
-                closest = distance;
-                other = there;
-            }
-        }
-        if (other && closest <= 200) {
-            pairs.push({ here: here, there: other });
+            pairs.push({
+                here: entryPlan.stairs[i].point,
+                there: roomPlan.stairs[j].point,
+            });
         }
     }
     return pairs;
@@ -367,7 +372,7 @@ function walkOnFloorplan(plan, endPoint, startPoints, roomPoints) {
 // return no walk (blocked: 'room').
 
 export function indoorWalk(entryFloorplanText, roomFloorplanText, roomNumber, entryFloor, roomFloor) {
-    const entryPlan = planFromFloorplan(entryFloorplanText);
+    const entryPlan = rememberPlan(entryFloorplanText);
     if (roomFloor === entryFloor) {
         const room = roomByNumber(entryPlan, roomNumber);
         const roomMiddle = room ? middleOfPolygon(room.points) : null;
@@ -378,7 +383,7 @@ export function indoorWalk(entryFloorplanText, roomFloorplanText, roomNumber, en
         return { legs: [{ floor: entryFloor, points: points }], main: true, blocked: '', via: '', canSwitch: false };
     }
 
-    const roomPlan = planFromFloorplan(roomFloorplanText);
+    const roomPlan = rememberPlan(roomFloorplanText);
     const room = roomByNumber(roomPlan, roomNumber);
     const entryStartPoints = startPointsOnPlan(entryPlan);
     const pairs = stairsOnBothFloors(entryPlan, roomPlan);
@@ -425,5 +430,5 @@ export function walkWords(result, floor, number) {
         }
         return 'No walk from the main entrance to Room ' + number + '.';
     }
-    return 'From the main entrance to Room' + number + '.';
+    return 'From the main entrance to Room ' + number + '.';
 }

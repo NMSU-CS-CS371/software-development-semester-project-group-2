@@ -984,3 +984,5 @@ public class NMSUMapScraper {
     System.out.println("  java -cp tools/gson-2.11.0.jar tools/NMSUMapScraper.java \"Jett Hall\" -force");
   }
 }
+
+// CITE: File made using AI assisted techniques.

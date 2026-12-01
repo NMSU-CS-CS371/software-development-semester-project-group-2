@@ -176,12 +176,15 @@ function meetingIsOnBothHalls(meeting, hallA, hallB) {
 }
 
 
-// Builds a graph from a list of hallway points.
-// node[i] = a point on (x, y).
-// edge.get(i) is a list of { to, cost } - the hallways that meet at this junction, plus along-hall links.
-export function graphFromHallways(hallwayPointLists, extraPoints, floorAndRooms) {
-    const rooms = floorAndRooms && floorAndRooms.rooms ? floorAndRooms.rooms : [];
-    const floor = floorAndRooms && floorAndRooms.floor ? floorAndRooms.floor : null;
+// Hall junctions stay the same for a floor. Build them once, then only drop the door on.
+const hallFrames = new WeakMap();
+
+// The halls, their junctions, and the links between them. No door and no stair yet.
+function hallFrame(hallwayPointLists, rooms, floor) {
+    const saved = hallFrames.get(hallwayPointLists);
+    if (saved && saved.rooms === rooms && saved.floor === floor) {
+        return saved.frame;
+    }
     const halls = hallwayPointLists.map(describeHallway);
     for (let h = 0; h < halls.length; h++) {
         slideCenterLineOffRooms(halls[h], rooms);
@@ -251,6 +254,41 @@ export function graphFromHallways(hallwayPointLists, extraPoints, floorAndRooms)
         }
     }
 
+    const frame = { halls, nodes, indexOfNodes, nodeIndexesOnHallway, linksBetweenHallways };
+    hallFrames.set(hallwayPointLists, { rooms, floor, frame });
+    return frame;
+}
+
+// Builds a graph from a list of hallway points.
+// node[i] = a point on (x, y).
+// edge.get(i) is a list of { to, cost } - the hallways that meet at this junction, plus along-hall links.
+export function graphFromHallways(hallwayPointLists, extraPoints, floorAndRooms) {
+    const rooms = floorAndRooms && floorAndRooms.rooms ? floorAndRooms.rooms : [];
+    const floor = floorAndRooms && floorAndRooms.floor ? floorAndRooms.floor : null;
+    const frame = hallFrame(hallwayPointLists, rooms, floor);
+    const halls = frame.halls;
+    const nodes = frame.nodes.slice();
+    // for each node, store the index of the node. (x, y) (point1, point2) is the key.
+    const nodeKey = (point) => point[0] + ',' + point[1];
+    const indexOfNodes = new Map(frame.indexOfNodes);
+    const nodeIndexesOnHallway = [];
+    for (let h = 0; h < frame.nodeIndexesOnHallway.length; h++) {
+        nodeIndexesOnHallway.push(frame.nodeIndexesOnHallway[h].slice());
+    }
+
+    // Adds a node to the graph and returns the index of the node.
+    // If the node already exists, return the index of the node.
+    function addNode(point) {
+        const key = nodeKey(point);
+        if (indexOfNodes.has(key)) {
+            return indexOfNodes.get(key);
+        }
+        const index = nodes.length;
+        nodes.push(point);
+        indexOfNodes.set(key, index);
+        return index;
+    }
+
     // for each extra point(ex. a door, a staircase, a lift, etc.), add it to the graph.
     const extraIndexes = [];
     for (const extra of extraPoints || []) {
@@ -300,8 +338,8 @@ export function graphFromHallways(hallwayPointLists, extraPoints, floorAndRooms)
         }
     }
 
-    for (let i = 0; i < linksBetweenHallways.length; i++) {
-        addEdge(linksBetweenHallways[i][0], linksBetweenHallways[i][1]);
+    for (let i = 0; i < frame.linksBetweenHallways.length; i++) {
+        addEdge(frame.linksBetweenHallways[i][0], frame.linksBetweenHallways[i][1]);
     }
 
     // Return the graph.

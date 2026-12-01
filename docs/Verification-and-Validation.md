@@ -10,7 +10,7 @@ Run `npm test` for the tests, or `npm run coverage` for the tests with coverage.
 |---|---|
 | `tests/searchMatch.test.js` | `SH 118A`, `SH118A` and `118a` find the room. A wrong building code, a wrong number and unrelated words do not. A typo is allowed in longer words only. |
 | `tests/directions.test.js` | Distances (ft, mi, m, km), the door closest to you, one-way streets, turn words (left, right, head north, arrive), and driving being faster than walking. |
-| `tests/indoorRouteNew.test.js` | A same-floor walk goes from a door to the room. A different floor walks to a stair, then continues on the other floor. |
+| `tests/indoorRoute.test.js` | A same-floor walk goes from a door to the room. A different floor walks to a stair, then continues on the other floor. |
 | `tests/hallwayGraph.test.js` | Crossing halls meet at a junction, and a T still connects the two center lines. |
 | `tests/hallways.test.js` | A wide hall's center line runs along the middle, and a tall hall's center line runs up the middle. |
 | `tests/dijkstra.test.js` | The cheapest path is the one Dijkstra returns. |
