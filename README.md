@@ -71,11 +71,6 @@
 │       └── check-json.yml
 ├── data
 │   ├── floors
-│   │   ├── Business Complex Building
-│   │   │   ├── bc-1.floorplan.json
-│   │   │   ├── bc-2.floorplan.json
-│   │   │   ├── bc-3.floorplan.json
-│   │   │   └── building.json
 │   │   ├── SVGFLOOPMAPNAMEING.md
 │   │   ├── ay-1.svg
 │   │   ├── ay-2.svg
@@ -116,6 +111,16 @@
 │   ├── parking-lots.geojson
 │   └── places.geojson
 ├── docs
+│   ├── sprint5-drafts
+│   │   ├── Domain-Model.md
+│   │   ├── Home.md
+│   │   ├── Nonfunctional-Requirements.md
+│   │   ├── Problem-Statement.md
+│   │   ├── README-how-to-run.md
+│   │   ├── Software-Design.md
+│   │   ├── Sprints.md
+│   │   ├── User-Stories.md
+│   │   └── Verification-and-Validation.md
 │   ├── Non-functional-Requirements.md
 │   ├── Sprints.md
 │   └── Verification-and-Validation.md
@@ -156,7 +161,6 @@
 │   │   ├── floorRooms.js
 │   │   ├── geo.js
 │   │   ├── mapBounds.js
-│   │   ├── planScale.js
 │   │   └── searchMatch.js
 │   ├── map
 │   │   ├── badges.js
@@ -192,11 +196,10 @@
 │   ├── geometry.test.js
 │   ├── hallwayGraph.test.js
 │   ├── hallways.test.js
-│   ├── indoorRouteNew.test.js
+│   ├── indoorRoute.test.js
 │   ├── jsonErrorLocator.test.js
 │   ├── placeOnHallway.test.js
 │   ├── places.test.js
-│   ├── planScale.test.js
 │   ├── searchMatch.test.js
 │   └── test_build_places.py
 ├── tools
@@ -204,7 +207,6 @@
 │   ├── README.md
 │   ├── build_places.py
 │   ├── gson-2.11.0.jar
-│   ├── indoor_routes.py
 │   └── parks.json
 ├── .classroom50.yaml
 ├── .gitignore
@@ -217,6 +219,36 @@
 └── package.json
 ```
 
+## Run it
+
+There is no build step and nothing to install to open the site.
+
+1. Clone the repository.
+2. From the repository root, run `python3 -m http.server 8000`.
+3. Open http://localhost:8000/
+
+The live site is the same files, served from `main` by GitHub Pages: https://nmsu-cs-cs371.github.io/software-development-semester-project-group-2/
+
+You need a network connection for the basemap. Our code does not send your GPS coordinates to a server.
+
+## Tests and dependencies
+
+Automated tests need Node.js. There are no npm packages to install.
+
+    npm test
+    npm run coverage
+
+On Nov 30, 2026 that run was 60 tests, 60 pass, and 86.40% of lines covered. The map, GPS, and page files need a browser and are not in that coverage number.
+
+Optional tools, not required to open the site:
+
+- `python3 tools/build_places.py` rebuilds parks and parking lots. See `tools/README.md`.
+- `tools/NMSUMapScraper.java` refreshes building facts. It needs a JDK and `tools/gson-2.11.0.jar`.
+- `npm run test:python` runs the places-builder tests. It needs Python 3.
+
+`data/parking-lots.geojson` has no lots until the places builder is run and the result is reviewed. Lots are future work.
+
+Documentation is the GitHub wiki. Start at the Home page.
 
 ## Use by NMSU
 This project is coursework for CS 371. The course and the instructor may use it for class.
